@@ -1,0 +1,111 @@
+@model List<Kundalik.Models.Entry>
+@{ ViewData["Title"] = "Kundalik"; }
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold"><i class="fas fa-journal-whills me-2"></i>Yozuvlarim</h4>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="fas fa-plus me-1"></i>Yangi yozuv
+    </a>
+</div>
+
+<div class="card p-3 mb-4">
+    <div class="row g-2">
+        <div class="col-md-8">
+            <input type="text" id="searchInput" value="@ViewBag.Query"
+                   class="form-control" placeholder="Qidirish...">
+        </div>
+        <div class="col-md-4">
+            <select id="categoryFilter" class="form-select">
+    <option value="">Barcha kategoriyalar</option>
+    @if (ViewBag.Category == "shaxsiy")
+    {
+        <option value="shaxsiy" selected>Shaxsiy</option>
+    }
+    else { <option value="shaxsiy">Shaxsiy</option> }
+    @if (ViewBag.Category == "oqish")
+    {
+        <option value="oqish" selected>O'qish</option>
+    }
+    else { <option value="oqish">O'qish</option> }
+    @if (ViewBag.Category == "boshqa")
+    {
+        <option value="boshqa" selected>Boshqa</option>
+    }
+    else { <option value="boshqa">Boshqa</option> }
+</select>
+        </div>
+    </div>
+</div>
+
+@if (Model.Any())
+{
+    <div class="row g-3" id="entriesContainer">
+        @foreach (var entry in Model)
+        {
+            <div class="col-md-6 entry-col">
+                <div class="card p-4 h-100 entry-card"
+                     data-title="@entry.Title.ToLower()"
+                     data-category="@entry.Category">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="badge bg-primary">
+                            @(entry.Category == "shaxsiy" ? "Shaxsiy" : entry.Category == "oqish" ? "O'qish" : "Boshqa")
+                        </span>
+                        <small class="text-muted">@entry.CreatedAt.ToString("dd.MM.yyyy")</small>
+                    </div>
+                    <h5 class="fw-bold">
+                        <a asp-action="Detail" asp-route-id="@entry.Id" class="text-dark text-decoration-none">
+                            @entry.Title
+                        </a>
+                    </h5>
+                    <p class="text-muted">
+                        @(entry.Content.Length > 100 ? entry.Content[..100] + "..." : entry.Content)
+                    </p>
+                    <div class="d-flex gap-2 mt-auto">
+                        <a asp-action="Edit" asp-route-id="@entry.Id" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-edit"></i> Tahrirlash
+                        </a>
+                        <a asp-action="Delete" asp-route-id="@entry.Id" class="btn btn-sm btn-outline-danger">
+                            <i class="fas fa-trash"></i> O'chirish
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+    <div id="noResults" class="text-center py-5" style="display:none;">
+        <i class="fas fa-search fa-3x text-muted mb-3"></i>
+        <p class="text-muted">Hech narsa topilmadi.</p>
+    </div>
+}
+else
+{
+    <div class="text-center py-5">
+        <i class="fas fa-book fa-3x text-muted mb-3"></i>
+        <p class="text-muted">Hali yozuv yo'q. Birinchi yozuvingizni qo'shing!</p>
+    </div>
+}
+
+@section Scripts {
+<script>
+const searchInput = document.getElementById('searchInput');
+const categoryFilter = document.getElementById('categoryFilter');
+
+function filterEntries() {
+    const query = searchInput.value.toLowerCase();
+    const category = categoryFilter.value.toLowerCase();
+    const cols = document.querySelectorAll('.entry-col');
+    let visible = 0;
+    cols.forEach(col => {
+        const card = col.querySelector('.entry-card');
+        const title = card.dataset.title;
+        const cat = card.dataset.category;
+        const show = title.includes(query) && (category === '' || cat === category);
+        col.style.display = show ? '' : 'none';
+        if (show) visible++;
+    });
+    document.getElementById('noResults').style.display = visible === 0 ? '' : 'none';
+}
+searchInput.addEventListener('input', filterEntries);
+categoryFilter.addEventListener('change', filterEntries);
+</script>
+}

@@ -1,0 +1,39 @@
+﻿@{ ViewData["Title"] = "Bosh sahifa"; }
+
+@if (User.Identity!.IsAuthenticated)
+{
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card p-4 text-center">
+                <i class="fas fa-journal-whills fa-3x text-primary mb-3"></i>
+                <h5 class="fw-bold">Kundalik</h5>
+                <p class="text-muted">Fikrlaringizni yozing</p>
+                <a asp-controller="Entry" asp-action="Index" class="btn btn-primary">Ochish</a>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card p-4 text-center">
+                <i class="fas fa-bell fa-3x text-warning mb-3"></i>
+                <h5 class="fw-bold">Eslatmalar</h5>
+                <p class="text-muted">Vazifalaringizni kuzating</p>
+                <a asp-controller="Reminder" asp-action="Index" class="btn btn-primary">Ochish</a>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row justify-content-center mt-5">
+        <div class="col-md-5">
+            <div class="card p-5 text-center">
+                <i class="fas fa-book-open fa-4x text-primary mb-4"></i>
+                <h2 class="fw-bold">Kundaligimga xush kelibsiz</h2>
+                <p class="text-muted mb-4">Fikrlaringizni yozing, eslatmalar qo'shing</p>
+                <div class="d-flex gap-3 justify-content-center">
+                    <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-primary px-4">Kirish</a>
+                    <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-outline-primary px-4">Ro'yxatdan o'tish</a>
+                </div>
+            </div>
+        </div>
+    </div>
+}

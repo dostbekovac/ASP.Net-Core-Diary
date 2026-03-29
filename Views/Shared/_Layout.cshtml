@@ -1,0 +1,118 @@
+﻿<!DOCTYPE html>
+<html lang="uz" id="htmlRoot">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — Kundaligim</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+    <style>
+        :root {
+            --bg: #f8f9fa; --card-bg: #ffffff; --text: #212529;
+            --text-muted: #6c757d; --border: rgba(0,0,0,0.08);
+        }
+        [data-theme="dark"] {
+            --bg: #1a1a2e; --card-bg: #16213e; --text: #e0e0e0;
+            --text-muted: #a0a0a0; --border: rgba(255,255,255,0.08);
+        }
+        body { background-color: var(--bg); color: var(--text); transition: background 0.3s, color 0.3s; }
+        .card { background: var(--card-bg); color: var(--text); border: none; box-shadow: 0 2px 15px var(--border); border-radius: 12px; }
+        .navbar { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .btn-primary { background: linear-gradient(135deg, #667eea, #764ba2); border: none; }
+        .sidebar { min-height: calc(100vh - 56px); background: var(--card-bg); box-shadow: 2px 0 10px var(--border); transition: background 0.3s; }
+        .form-control, .form-select { background-color: var(--card-bg) !important; color: var(--text) !important; border-color: var(--border) !important; }
+        .form-control:focus, .form-select:focus { background-color: var(--card-bg) !important; color: var(--text) !important; box-shadow: none !important; }
+        .nav-link { color: var(--text) !important; }
+        .text-dark { color: var(--text) !important; }
+        .text-muted { color: var(--text-muted) !important; }
+        [data-theme="dark"] h1,[data-theme="dark"] h2,[data-theme="dark"] h3,
+        [data-theme="dark"] h4,[data-theme="dark"] h5,[data-theme="dark"] h6,
+        [data-theme="dark"] p,[data-theme="dark"] span:not(.badge),
+        [data-theme="dark"] label,[data-theme="dark"] small { color: var(--text); }
+        [data-theme="dark"] a.text-dark { color: #a78bfa !important; }
+        [data-theme="dark"] .btn-outline-primary { color: #a78bfa; border-color: #a78bfa; }
+        [data-theme="dark"] .btn-outline-primary:hover { background: #a78bfa; color: #fff; }
+        [data-theme="dark"] .btn-outline-danger { color: #f87171; border-color: #f87171; }
+        [data-theme="dark"] .btn-outline-danger:hover { background: #f87171; color: #fff; }
+        [data-theme="dark"] .btn-outline-success { color: #6ee7b7; border-color: #6ee7b7; }
+        [data-theme="dark"] .btn-close { filter: invert(1); }
+        [data-theme="dark"] .alert-success { background: #064e3b; color: #6ee7b7; border-color: #065f46; }
+        [data-theme="dark"] .alert-danger { background: #7f1d1d; color: #fca5a5; border-color: #991b1b; }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-dark px-3 py-2">
+    <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">
+        <i class="fas fa-book-open me-2"></i>Kundaligim
+    </a>
+    @if (User.Identity!.IsAuthenticated)
+    {
+        <div class="d-flex align-items-center gap-2">
+            <span class="text-white"><i class="fas fa-user me-1"></i>@User.Identity.Name</span>
+            <button type="button" onclick="toggleTheme()" class="btn btn-outline-light btn-sm" id="themeBtn">🌙</button>
+            <form method="post" asp-area="Identity" asp-page="/Account/Logout" class="m-0">
+                <button type="submit" class="btn btn-outline-light btn-sm">Chiqish</button>
+            </form>
+        </div>
+    }
+</nav>
+
+<div class="container-fluid">
+    <div class="row">
+        @if (User.Identity!.IsAuthenticated)
+        {
+            <div class="col-md-2 sidebar py-4">
+                <ul class="nav flex-column gap-2">
+                    <li class="nav-item">
+                        <a class="nav-link fw-semibold" asp-controller="Entry" asp-action="Index">
+                            <i class="fas fa-journal-whills me-2 text-primary"></i>Kundalik
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link fw-semibold" asp-controller="Reminder" asp-action="Index">
+                            <i class="fas fa-bell me-2 text-warning"></i>Eslatmalar
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        }
+        <div class="@(User.Identity!.IsAuthenticated ? "col-md-10" : "col-12") py-4 px-4">
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show">
+                    @TempData["Success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @RenderBody()
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    function toggleTheme() {
+        const html = document.getElementById('htmlRoot');
+        const btn = document.getElementById('themeBtn');
+        if (html.getAttribute('data-theme') === 'dark') {
+            html.removeAttribute('data-theme');
+            localStorage.setItem('theme', 'light');
+            btn.textContent = '🌙';
+        } else {
+            html.setAttribute('data-theme', 'dark');
+            localStorage.setItem('theme', 'dark');
+            btn.textContent = '☀️';
+        }
+    }
+    (function () {
+        const saved = localStorage.getItem('theme');
+        if (saved === 'dark') {
+            document.getElementById('htmlRoot').setAttribute('data-theme', 'dark');
+            const btn = document.getElementById('themeBtn');
+            if (btn) btn.textContent = '☀️';
+        }
+    })();
+</script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

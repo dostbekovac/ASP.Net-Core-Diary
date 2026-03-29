@@ -1,0 +1,61 @@
+@model Kundalik.Models.Entry
+@{
+    ViewData["Title"] = Model.Title;
+    var imgPath = Model.ImagePath ?? "";
+    bool isVideo = imgPath.EndsWith(".mp4") || imgPath.EndsWith(".webm") || imgPath.EndsWith(".mov");
+    bool isAudio = imgPath.EndsWith(".mp3") || imgPath.EndsWith(".wav") || imgPath.EndsWith(".ogg");
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card p-5">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="badge bg-primary">
+                    @(Model.Category == "shaxsiy" ? "Shaxsiy" : Model.Category == "oqish" ? "O'qish" : "Boshqa")
+                </span>
+                <small class="text-muted">@Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</small>
+            </div>
+            <h2 class="fw-bold mb-4">@Model.Title</h2>
+            <p class="lead" style="white-space: pre-wrap;">@Model.Content</p>
+
+            @if (!string.IsNullOrEmpty(Model.ImagePath))
+            {
+                if (isVideo)
+                {
+                    <video controls class="w-100 rounded mb-3">
+                        <source src="@Model.ImagePath" />
+                    </video>
+                }
+                else if (isAudio)
+                {
+                    <audio controls class="w-100 mb-3">
+                        <source src="@Model.ImagePath" />
+                    </audio>
+                }
+                else
+                {
+                    <img src="@Model.ImagePath" class="img-fluid rounded mb-3" alt="Rasm" />
+                }
+            }
+
+            @if (!string.IsNullOrEmpty(Model.FilePath))
+            {
+                <div class="mb-3">
+                    <a href="@Model.FilePath" class="btn btn-outline-primary" download>
+                        <i class="fas fa-download me-1"></i>Faylni yuklab olish
+                    </a>
+                </div>
+            }
+
+            <hr />
+            <div class="d-flex gap-2">
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">
+                    <i class="fas fa-edit me-1"></i>Tahrirlash
+                </a>
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>Orqaga
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

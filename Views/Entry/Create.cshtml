@@ -1,0 +1,45 @@
+@model Kundalik.Models.Entry
+@{ ViewData["Title"] = ViewBag.Title ?? "Yozuv"; }
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card p-4">
+            <h4 class="fw-bold mb-4"><i class="fas fa-pen me-2"></i>@ViewData["Title"]</h4>
+            <form method="post" enctype="multipart/form-data">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Sarlavha</label>
+                    <input asp-for="Title" class="form-control" placeholder="Sarlavha" />
+                    <span asp-validation-for="Title" class="text-danger small"></span>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Matn</label>
+                    <textarea asp-for="Content" class="form-control" rows="5" placeholder="Yozuv..."></textarea>
+                    <span asp-validation-for="Content" class="text-danger small"></span>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Kategoriya</label>
+                    <select asp-for="Category" class="form-select">
+                        <option value="shaxsiy">Shaxsiy</option>
+                        <option value="oqish">O'qish</option>
+                        <option value="boshqa">Boshqa</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Rasm / Video / Audio / GIF</label>
+                    <input type="file" name="image" class="form-control"
+                           accept="image/*,video/*,audio/*,.gif" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Fayl</label>
+                    <input type="file" name="file" class="form-control" />
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="fas fa-save me-1"></i>Saqlash
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-secondary px-4">Bekor qilish</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
